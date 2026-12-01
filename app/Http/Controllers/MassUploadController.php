@@ -61,6 +61,7 @@ class MassUploadController extends Controller {
                     'thumbnails' => []
                 ];
             }
+            $items = collect($items);
         } elseif ($vk_owner_id = ExternalServicesHelper::resolveVkChannelId($owner_id)) {
             $offset = (int)$offset;
             $next_page_token = $offset + $count;
