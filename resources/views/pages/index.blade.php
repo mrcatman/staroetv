@@ -49,7 +49,7 @@
                             @foreach($records as $period)
                                 <div class="records-period">
                                     <div class="records-period__name">{{$period['name']}}</div>
-                                    <div class="records-list records-list--thumbs">
+                                    <div class="records-list">
                                         @foreach($period['records'] as $record)
                                             @include('blocks.records.item')
                                         @endforeach
