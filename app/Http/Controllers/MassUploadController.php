@@ -53,6 +53,7 @@ class MassUploadController extends Controller {
 
             $files = array_slice($files, $offset, $count + $offset);
             foreach ($files as $file) {
+                if ($file == '') continue;
                 $items[] = (object)[
                     'file' => $file,
                     'title' => pathinfo($file, PATHINFO_FILENAME),
