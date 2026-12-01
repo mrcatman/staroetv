@@ -781,7 +781,7 @@ class RecordsController extends EntityController
                 $uploaded_file_path = '/' . $new_file_path;
                 $record->source_path = $uploaded_file_path;
 
-                $record->use_webm = pathinfo($uploaded_file_path, PATHINFO_EXTENSION) === '.webm';
+                $record->use_webm = pathinfo($uploaded_file_path, PATHINFO_EXTENSION) === 'webm';
                 $record->save();
             } else {
                 $record->is_converting = true;
