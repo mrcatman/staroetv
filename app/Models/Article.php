@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Cache;
 class Article extends Model {
 
     protected $guarded = [];
+    protected $with = ['coverPicture'];
 
     const names = [
         MaterialTypes::TYPE_ARTICLES => 'articles',

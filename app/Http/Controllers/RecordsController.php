@@ -636,12 +636,14 @@ class RecordsController extends EntityController
         }
 
         $upload = request()->input('record.upload', false);
-        $has_uploaded_video = $upload && request()->has('record.upload_id');
-        $storage = Storage::disk('temp');
+        $from_mass_uploader = request()->has('record.uploaded_file_path');
+        $has_uploaded_video = $upload && (request()->has('record.upload_id') || $from_mass_uploader);
 
         if ($has_uploaded_video) {
             $upload_id = request()->input('record.upload_id');
             $uploaded_file_path = "uploads/$upload_id";
+
+            $storage = $from_mass_uploader ? Storage::disk('media-storage') : Storage::disk('temp');
 
             if (!$storage->exists($uploaded_file_path)) {
                 $errors['uploaded_file_path'] = 'Ошибка загрузки: файл не найден. Повторите загрузку ещё раз';
@@ -768,9 +770,20 @@ class RecordsController extends EntityController
         $record->setSupposedDate();
 
         if ($has_uploaded_video) {
-            $record->is_converting = true;
-            $record->save();
-            ProcessUploadedRecord::dispatch($record, $uploaded_file_path);
+            if ($from_mass_uploader) {
+                $new_file_path = str_replace('temp-upload/', 'videos/', $uploaded_file_path);
+                $storage->move($uploaded_file_path, $new_file_path);
+
+                $uploaded_file_path = '/' . $new_file_path;
+                $record->source_path = $uploaded_file_path;
+
+                $record->use_webm = pathinfo($uploaded_file_path, PATHINFO_EXTENSION) === '.webm';
+                $record->save();
+            } else {
+                $record->is_converting = true;
+                $record->save();
+                ProcessUploadedRecord::dispatch($record, $uploaded_file_path);
+            }
         }
         if (!$record->use_own_player && request()->input('record.move_to_storage')) {
             DownloadExternalVideo::dispatch($record);
