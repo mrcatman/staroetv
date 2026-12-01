@@ -39,7 +39,7 @@ class MassUploadController extends Controller {
         $can_upload = PermissionsHelper::allows('viupload');
 
         try {
-            $files = $can_upload ? collect(Storage::disk('media-storage')->files('temp-upload'))->prepend('') : [];
+            $files = $can_upload ? array_merge([''], Storage::disk('media-storage')->files('temp-upload')) : [];
         } catch (\Exception $e) {
             $files = [];
         }
@@ -61,7 +61,6 @@ class MassUploadController extends Controller {
                     'thumbnails' => []
                 ];
             }
-            $items = collect($items);
         } elseif ($vk_owner_id = ExternalServicesHelper::resolveVkChannelId($owner_id)) {
             $offset = (int)$offset;
             $next_page_token = $offset + $count;
