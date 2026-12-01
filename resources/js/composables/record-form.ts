@@ -144,7 +144,8 @@ export const useRecordForm = (startParams?: Partial<RecordsUploadData>, record?:
     const setDefaultData = () => {
         data.value = {
             ...defaultData,
-            ...startParams
+            ...startParams,
+            date: { ...(startParams?.date ?? defaultData.date) }
         } as RecordsUploadData;
 
         data.value.is_radio = !!startParams.is_radio;
