@@ -640,10 +640,14 @@ class RecordsController extends EntityController
         $has_uploaded_video = $upload && (request()->has('record.upload_id') || $from_mass_uploader);
 
         if ($has_uploaded_video) {
-            $upload_id = request()->input('record.upload_id');
-            $uploaded_file_path = "uploads/$upload_id";
-
-            $storage = $from_mass_uploader ? Storage::disk('media-storage') : Storage::disk('temp');
+            if ($from_mass_uploader) {
+                $storage = Storage::disk('media-storage');
+                $uploaded_file_path = request()->input('record.uploaded_file_path');
+            } else {
+                $storage = Storage::disk('temp');
+                $upload_id = request()->input('record.upload_id');
+                $uploaded_file_path = "uploads/$upload_id";
+            }
 
             if (!$storage->exists($uploaded_file_path)) {
                 $errors['uploaded_file_path'] = 'Ошибка загрузки: файл не найден. Повторите загрузку ещё раз';
