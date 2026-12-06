@@ -63,7 +63,16 @@ class EnableWebmForConvertedVideos extends Command
                 continue;
             }
 
-            echo "\n{$video->id}: {$video->title}\n";
+            echo "\n{$video->id}: {$video->title}: {$storage->size($file)} vs {$storage->size($webm_path)}\n";
+
+            if ($storage->size($file) <= $storage->size($webm_path)) {
+                echo "Original file is smaller!\n";
+                if ($this->option('confirm')) {
+                    $storage->delete($webm_path);
+                }
+                continue;
+            }
+            
 
             if ($this->option('confirm')) {
                 $storage->delete($file);
