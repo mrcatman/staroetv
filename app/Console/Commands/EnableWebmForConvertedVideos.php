@@ -64,6 +64,7 @@ class EnableWebmForConvertedVideos extends Command
                     $video = Record::find($filename);
                     if (!$video) {
                         echo "\nNot found by ID: {$file}\n";
+                        continue;
                     } else {
                         echo "\nRestored to local file: {$file}\n";
                         $video->source_path = "/{$file}";
@@ -73,8 +74,8 @@ class EnableWebmForConvertedVideos extends Command
                     }
                 } else {
                     echo "\nNot found: {$file}\n";
+                    continue;
                 }
-                continue;
             }
 
             echo "\n{$video->id}: {$video->title}: {$storage->size($file)} vs {$storage->size($webm_path)}\n";
