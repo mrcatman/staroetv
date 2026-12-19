@@ -59,7 +59,21 @@ class EnableWebmForConvertedVideos extends Command
 
             $video = Record::where('source_path', 'LIKE', "%{$file}%")->first();
             if (!$video) {
-                echo "\nNot found: {$file}\n";
+                $filename = pathinfo($file, PATHINFO_FILENAME);
+                if (is_numeric($filename)) {
+                    $video = Record::find($filename);
+                    if (!$video) {
+                        echo "\nNot found by ID: {$file}\n";
+                    } else {
+                        echo "\nRestored to local file: {$file}\n";
+                        $video->source_path = "/{$file}";
+                        $video->source_type = "local";
+                        $video->use_own_player = true;
+                        $video->save();
+                    }
+                } else {
+                    echo "\nNot found: {$file}\n";
+                }
                 continue;
             }
 
@@ -72,7 +86,7 @@ class EnableWebmForConvertedVideos extends Command
                 }
                 continue;
             }
-            
+
 
             if ($this->option('confirm')) {
                 $storage->delete($file);

@@ -228,8 +228,8 @@ class ProfileController extends Controller
                     return null;
                 }
                 $text = "<strong>" . $data['comment_username'] . "</strong> ответил вам в комментариях:";
-                $short_content = Str::limit($data['comment_text'], 160, '...');
-                $text .= "<div class='notification__quote'  data-full-text='" . $data['comment_text'] . "'>" . $short_content . "</div>";
+                $short_content = Str::limit(strip_tags($data['comment_text']), 320, '...');
+                $text .= "<div class='notification__quote'>" . $short_content . "</div>";
                 $link = $comment->url;
                 $picture = $data['comment_avatar'];
                 return (object)[
@@ -249,8 +249,8 @@ class ProfileController extends Controller
                 }
                 $text = "<strong>" . $data['message_username'] . "</strong> ответил вам на форуме:";
                 //$short_reply_to = Str::limit($data['message_reply_to'], 100, '...');
-                $short_content = Str::limit($data['message_content'], 160, '...');
-                $text .= "<div class='notification__quote'  data-full-text='" . $data['message_content'] . "'>" . $short_content . "</div>";
+                $short_content = Str::limit($data['message_content'], 320, '...');
+                $text .= "<div class='notification__quote'>" . $short_content . "</div>";
                 $link = "/forum/0-" . $data['message_id'] . '#' . $data['message_id'];
                 $picture = $data['message_avatar'];
                 return (object)[
@@ -271,8 +271,8 @@ class ProfileController extends Controller
 
                 $picture = $data['comment_avatar'];
                 $text = "<strong>" . $data['comment_username'] . "</strong> оставил комментарий к вашему материалу:";
-                $short_content = Str::limit($data['comment_text'], 160, '...');
-                $text .= "<div class='notification__quote'  data-full-text='" . $data['comment_text'] . "'>" . $short_content . "</div>";
+                $short_content = Str::limit($data['comment_text'], 320, '...');
+                $text .= "<div class='notification__quote'>" . $short_content . "</div>";
                 $link = $comment->url;
 
                 return (object)[

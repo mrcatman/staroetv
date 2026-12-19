@@ -1025,7 +1025,7 @@ class RecordsController extends EntityController
         if ($show_programs) {
             $programs = $records->clone()->whereNotNull('program_id')->select('program_id', \DB::raw('COUNT(*) as count'))->groupBy('program_id')->orderByDesc('count')->get()->sortByDesc('count')->take(6)->map(function ($record) {
                 return $record->program;
-            })->values();
+            })->values()->filter();
             $programs->each->append('cover_url', 'full_url', 'channels_history');
         }
 
