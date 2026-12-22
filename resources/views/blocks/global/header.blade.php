@@ -164,6 +164,6 @@
 @php ($month = \Carbon\Carbon::now()->month)
 @php ($day = \Carbon\Carbon::now()->day)
 @if (($month == 12 && $day > 20) || ($month == 1 && $day < 20))
-    <!--@include('blocks.global.garland') -->
+    @include('blocks.global.garland') 
 @endif
 
