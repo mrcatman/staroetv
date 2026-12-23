@@ -2,41 +2,45 @@
 
 namespace App\Console\Commands;
 
+use App\Models\HistoryEvent;
 use App\Models\HistoryEventBlock;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use function Laravel\Prompts\select;
 
 class AddEventRecords extends Command
 {
-    protected $signature = 'events:add-records {ids : Comma-separated record IDs}';
+    protected $signature = 'events:add-records {url} {ids : Comma-separated record IDs}';
 
     public function handle(): int
     {
+        $event = HistoryEvent::where('url', $this->argument('url'))->first();
+        if (!$event) {
+            $this->error('Event not found');
+            return self::FAILURE;
+        }
         $ids = array_map('trim', explode(',', $this->argument('ids')));
 
-        $blocks = HistoryEventBlock::join('events', 'events.id', '=', 'events_videos.event_id')
-            ->orderBy('events.title')
-            ->orderBy('events_videos.order')
-            ->get(['events_videos.id', 'events.title', 'events_videos.order', 'events_videos.description'])
-            ->keyBy('id');
+        $blocks = $event->blocks;
 
         if ($blocks->isEmpty()) {
             $this->error('No history event blocks found.');
             return self::FAILURE;
         }
 
-        $this->table(['ID', 'Event', 'Block', 'Description'], $blocks->map(fn ($block) => [
-            $block->id, $block->title, $block->order + 1, Str::limit(strip_tags($block->description ?? ''), 60),
-        ])->all());
-        $blockId = $this->ask('Which block should receive the videos? Enter its ID');
-        if (!$blocks->has($blockId)) {
-            $this->error('Invalid block ID.');
-            return self::INVALID;
-        }
+        $action = select(
+            label: 'Select block',
+            options: $blocks->map(function(HistoryEventBlock $block) {
+                $description = strip_tags($block->description);
+                return "{$block->id} - {$description}";
+            })
+        );
 
-        $added = DB::transaction(function () use ($blockId, $ids) {
-            $block = HistoryEventBlock::lockForUpdate()->findOrFail($blockId);
+        $id = (int) Str::before($action, ' - ');
+        $block = $blocks->where('id', $id)->first();
+
+        $added = DB::transaction(function () use ($block, $ids) {
             $videos = [];
             foreach ($block->video_ids ?? [] as $video) {
                 $item = is_array($video) ? $video : ['id' => (int) $video];
@@ -55,7 +59,7 @@ class AddEventRecords extends Command
             return count($videos) - $before;
         });
 
-        $this->info("Added {$added} record(s) to block {$blockId}.");
+        $this->info("Added {$added} record(s) to block {$block->id}.");
         return self::SUCCESS;
     }
 }
