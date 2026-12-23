@@ -311,9 +311,9 @@ const recordsList = ref<AnnotationOrRecord[]>([...(records.value ?? props.record
     return orderA - orderB;
 }));
 
-watch(() => recordsList.value, () => {
+watch(recordsList, () => {
    records.value = recordsList.value.filter(record => !record.is_annotation).map(record => record.model as Models.Record);
-});
+}, { deep: true});
 
 const dataJson = computed(() => {
     return JSON.stringify(recordsList.value.map(record => {
@@ -390,13 +390,11 @@ const searchPage = ref<number>(1);
 const searchResults = ref<Forms.PaginatedResponse<Models.Record[]>>();
 const searchType = ref<'filtered' | 'all'>(props.searchParams ? 'filtered' : 'all');
 
-watch(() => search.value, () => {
+watch(() => [search.value, searchType.value], () => {
+    clearTimeout(searchTimeout);
     searchTimeout = setTimeout(() => {
         loadSearch(1);
     }, 500)
-});
-watch(() => searchType.value, () => {
-   loadSearch(1);
 });
 
 const loadSearch = (page?: number) => {

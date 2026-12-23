@@ -151,6 +151,7 @@ class HistoryEventsController extends Controller
         ViewsHelper::increment($event, 'events');
 
         $selected_block = null;
+        $ids = [];
 
         if ($event->unsorted) {
             if (request()->has('category')) {
