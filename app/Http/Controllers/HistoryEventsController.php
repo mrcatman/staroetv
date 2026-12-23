@@ -10,9 +10,11 @@ use App\Models\HistoryEvent;
 use App\Models\HistoryEventBlock;
 use Carbon\Carbon;
 
-class HistoryEventsController extends Controller {
+class HistoryEventsController extends Controller
+{
 
-    public function add() {
+    public function add()
+    {
         if (!PermissionsHelper::allows('historyown') && !PermissionsHelper::allows('history')) {
             return redirect('/');
         }
@@ -23,7 +25,8 @@ class HistoryEventsController extends Controller {
     }
 
 
-    public function save() {
+    public function save()
+    {
         if (!PermissionsHelper::allows('historyown') && !PermissionsHelper::allows('history')) {
             return [
                 'status' => 0,
@@ -38,7 +41,8 @@ class HistoryEventsController extends Controller {
     }
 
 
-    public function edit($id) {
+    public function edit($id)
+    {
         $event = HistoryEvent::find($id);
         if (!$event || !$event->can_edit) {
             return redirect('/');
@@ -51,7 +55,8 @@ class HistoryEventsController extends Controller {
         ]);
     }
 
-    public function update($id) {
+    public function update($id)
+    {
         $event = HistoryEvent::find($id);
         if (!$event || !$event->can_edit) {
             return [
@@ -62,7 +67,8 @@ class HistoryEventsController extends Controller {
         return $this->fillData($event);
     }
 
-    public function delete() {
+    public function delete()
+    {
         $event = HistoryEvent::find(request()->input('id'));
         if (!$event || !$event->can_edit) {
             return [
@@ -80,8 +86,9 @@ class HistoryEventsController extends Controller {
         ];
     }
 
-    private function fillData($event) {
-       // HistoryEvent::where('id', '>', '0')->delete();
+    private function fillData(HistoryEvent $event)
+    {
+        // HistoryEvent::where('id', '>', '0')->delete();
         //HistoryEventBlock::where('id', '>', '0')->delete();
         $data = request()->validate([
             'title' => 'required|min:1',
@@ -90,10 +97,12 @@ class HistoryEventsController extends Controller {
             'description' => 'sometimes',
             'date' => 'sometimes',
             'date_end' => 'sometimes',
-            'cover_id' => 'sometimes'
+            'cover_id' => 'sometimes',
+            'unsorted' => 'sometimes|boolean',
         ]);
         $event->user_id = auth()->user()->id;
         $event->fill($data);
+
         $event->date = Carbon::parse($data['date']);
         if (isset($data['date_end'])) {
             $event->date_end = Carbon::parse($data['date_end']);
@@ -130,7 +139,8 @@ class HistoryEventsController extends Controller {
         ];
     }
 
-    public function show($url) {
+    public function show($url)
+    {
         $event = HistoryEvent::where(['url' => $url])->first();
         if (!$event) {
             $event = HistoryEvent::find($url);
@@ -139,16 +149,34 @@ class HistoryEventsController extends Controller {
             return redirect(route('index'));
         }
         ViewsHelper::increment($event, 'events');
-        foreach ($event->blocks as $block) {
-            $block->loadRecords();
+
+        $selected_block = null;
+
+        if ($event->unsorted) {
+            if (request()->has('category')) {
+                $selected_block = $event->blocks->where('id', request()->input('category'))->first();
+            }
+            $ids = $selected_block ? $selected_block->getRecordIds() : $event->getRecordIds();
+        } else {
+            foreach ($event->blocks as $block) {
+                $block->loadRecords();
+            }
         }
+
+        $records_conditions = [
+            'show_years' => true,
+            'id_in' => $ids
+        ];
 
         return view("pages.events.show", [
             'event' => $event,
+            'block' => $selected_block,
+            'records_conditions' => $records_conditions,
         ]);
     }
 
-    public function approve() {
+    public function approve()
+    {
         $event = HistoryEvent::find(request()->input('id'));
         if (!$event) {
             return [
@@ -175,21 +203,19 @@ class HistoryEventsController extends Controller {
         }
     }
 
-    public function index() {
+    public function index()
+    {
         $events = HistoryEvent::approved()->orderBy('id', 'desc');
         $page = request()->input('page', 1);
         $big_event = null;
-        $first_events = null;
-        if ($page == 1 && $events->count() >= 4) {
-            $big_event =  HistoryEvent::approved()->orderBy('id', 'desc')->first();
-            $first_events = HistoryEvent::approved()->orderBy('id', 'desc')->where('id','!=', $big_event->id)->limit(3)->get();
-            $events = $events->where('id','!=', $big_event->id);
-            $events = $events->whereNotIn('id', $first_events->pluck('id'));
+        if ($page == 1) {
+            $big_event = HistoryEvent::approved()->orderBy('id', 'desc')->first();
+            $events = $events->where('id', '!=', $big_event->id);
         }
         $events = $events->paginate(24);
         $can_add = PermissionsHelper::allows('historyown');
+
         return view("pages.events.index", [
-            'first_events' => $first_events,
             'big_event' => $big_event,
             'page' => $page,
             'can_add' => $can_add,

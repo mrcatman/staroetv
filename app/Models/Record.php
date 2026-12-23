@@ -539,6 +539,12 @@ class Record extends Model {
 
     public function scopeSearch($query, $search, $need_sort = true)
     {
+
+        if ( preg_match('/^\d+(?:,\d+)*$/', $search) ) { // поиск по списку id
+           $ids = explode(',', $search);
+           return $query->whereIn('id', $ids);
+        }
+
         $initial_search = $search;
         $search = preg_replace('/[~,<>;"\'(){}\[\]]/', '', $search);
         $words = collect(explode(' ', $search))

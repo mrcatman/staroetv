@@ -348,16 +348,18 @@ namespace Models {
         date_formatted: any;
         full_url: any;
         blocks?: HistoryEventBlock[];
+        unsorted: boolean;
         cover_picture?: Picture;
     };
     export type HistoryEventBlock = {
-        id: number;
-        event_id: any;
-        video_ids: string;
+        id?: number;
+        event_id?: any;
+        video_ids?: string;
         order?: any;
-        description?: string;
+        description: string;
         created_at?: string;
         updated_at?: string;
+        records?: Record[];
     };
     export type Page = {
         id: number;

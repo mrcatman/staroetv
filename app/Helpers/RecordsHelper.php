@@ -12,6 +12,10 @@ class RecordsHelper {
         $records = Record::approved();
         unset($conditions['show_years']);
         unset($conditions['new_titles']);
+        if (isset($conditions['id_in'])) {
+            $records = $records->whereIn('id', $conditions['id_in']);
+            unset($conditions['id_in']);
+        }
         if (isset($conditions['channel_id_in'])) {
             $records = $records->whereIn('channel_id', $conditions['channel_id_in']);
             unset($conditions['channel_id_in']);

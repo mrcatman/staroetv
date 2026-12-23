@@ -1,20 +1,24 @@
-@if (!isset($big))
-    @php($big = false)
-@endif
-<div class="event @if ($big) event--big @endif @if ($event->pending) event--pending @endif">
+<a href="{{$event->full_url}}" class="event @if ($event->pending) event--pending @endif">
 
     @if ($event->coverPicture)
-        <a href="{{$event->full_url}}" class="event__cover" style="background-image:url({{$event->coverPicture->url}})"></a>
+        <div class="event__cover"
+           style="background-image:url({{$event->coverPicture->url}})"></div>
     @endif
     <div class="event__texts">
-        <a href="{{$event->full_url}}" class="event__title">{{$event->title}}</a>
-        @if ($event->date)
-        <span class="event__date">{{$event->date_formatted}}</span>
-        @endif
-        @if ($big)
+        <div class="event__title">{{$event->title}}</div>
+        <div class="icon-blocks">
+            <span class="icon-block">
+                <i class="fa fa-video"></i><span class="icon-block__text">{{$event->records_count}}</span>
+            </span>
+            @if ($event->date)
+            <span class="icon-block">
+                <i class="fa fa-calendar"></i><span class="icon-block__text">{{$event->date_formatted}}</span>
+            </span>
+            @endif
+        </div>
         <div class="event__short-description">
             {{$event->short_description}}
         </div>
-        @endif
+
     </div>
-</div>
+</a>

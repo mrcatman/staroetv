@@ -122,7 +122,6 @@ import { ref, onMounted, onUnmounted, useTemplateRef } from "vue";
 import { useEditor, EditorContent } from '@tiptap/vue-3'
 import StarterKit from '@tiptap/starter-kit'
 import Image from '@tiptap/extension-image'
-import Link from '@tiptap/extension-link'
 import TextAlign from '@tiptap/extension-text-align'
 import { TextStyleKit } from '@tiptap/extension-text-style'
 import Typography from '@tiptap/extension-typography'
@@ -131,15 +130,18 @@ import { parseVideoUrl, VideoEmbed } from './tiptap-editor/video-embed-node'
 import PictureUploader from "@/components/PictureUploader.vue";
 
 const props = defineProps<{
-    name: string,
-    content: string
+    name?: string,
+    content?: string
 }>();
 
+const model = defineModel<string>();
+const startContent = props.content ?? model.value;
+let _debounce;
+
 const editor = useEditor({
-    content: props.content,
+    content: startContent,
     extensions: [
         StarterKit,
-        Link,
         Image.configure({
             resize: {
                 enabled: true,
@@ -152,11 +154,20 @@ const editor = useEditor({
         TextStyleKit,
         Typography.configure({}),
         VideoEmbed,
-    ]
+    ],
+    onUpdate({ editor }) {
+        if (model.value === null) {
+            return;
+        }
+        clearTimeout(_debounce);
+        _debounce = setTimeout(() => {
+            model.value = editor.getHTML();
+        }, 500);
+    }
 })
 
 const source = ref<boolean>(false);
-const sourceHTML = ref<string>(props.content);
+const sourceHTML = ref<string>(startContent);
 
 const toggleSource = () => {
     if (source.value) {
@@ -191,12 +202,14 @@ const addVideo = () => {
     }).run();
 }
 
-onMounted(() => {
-    window.activeEditors[props.name] = editor.value;
-});
-onUnmounted(() => {
-    delete window.activeEditors[props.name];
-})
+if (props.name) {
+    onMounted(() => {
+        window.activeEditors[props.name] = editor.value;
+    });
+    onUnmounted(() => {
+        delete window.activeEditors[props.name];
+    })
+}
 </script>
 
 <style scoped lang="scss">
@@ -249,6 +262,9 @@ onUnmounted(() => {
         font-family: var(--font-texts);
         * {
             outline: none;
+        }
+        p {
+            margin: 0;
         }
         img {
             max-width: 100%;

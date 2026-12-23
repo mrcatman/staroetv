@@ -28,104 +28,99 @@
                     </div>
                 </div>
             </div>
+            <input-container checkbox label="Произвольный порядок">
+                <input type="checkbox" name="" v-model="event.unsorted">
+                <div class="input-container--checkbox__element"></div>
+            </input-container>
+            <input type="hidden" name="unsorted" :value="event.unsorted ? 1 : 0">
         </div>
 
-        <draggable v-model="blocks">
-            <div class="history-event-editor__block" v-for="(block, $index) in blocks" :key="block.id">
-                <div class="history-event-editor__block__top">
-                    <div class="row">
-                        <div class="col">
-                            <div class="input-container input-container--vertical">
-                                <label class="input-container__label">Описание блока записей</label>
-                                <div class="input-container__inner">
-                                    <wysiwyg v-model="block.description" ></wysiwyg>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col col--auto">
-                            <div class="history-event-editor__delete" @click="blocks.splice($index, 1)">
-                                <a class="button">
-                                    <i class="fa fa-trash"></i>
-                                    Удалить блок
-                                </a>
-                            </div>
-                        </div>
+        <draggable v-model="blocks"  #item="{element, index}"  itemKey="id" class="history-event-editor__blocks">
+            <div class="form__content history-event-editor__block">
+                <div class="input-container input-container--vertical">
+                    <label class="input-container__label">Описание блока записей</label>
+                    <div class="input-container__inner">
+                        <tiptap-editor v-model="element.description" />
                     </div>
                 </div>
                 <div class="history-event-editor__records-picker">
-                    <records-list-picker :key="block.id" @selected="(records) => setRecords(block, records)" :record-descriptions="true" :list="block.records" />
-
+                    <records-list-picker :key="element.id" :record-descriptions="!event.unsorted" :thumbs="event.unsorted" v-model="element.records" />
                 </div>
+                <a @click="blocks.splice(index, 1)" class="button history-event-editor__delete-block">
+                    <i class="fa fa-trash"></i>
+                    Удалить блок
+                </a>
             </div>
         </draggable>
 
         <div class="history-event-editor__add-block" @click="addBlock()">
-            <a class="button">Добавить еще блок записей</a>
+            <a class="button button--light">
+                <i class="fa fa-plus"></i>
+                Добавить еще блок записей
+            </a>
         </div>
     </div>
 </template>
 <style lang="scss">
     .history-event-editor {
+        width: 100%;
+        &__blocks {
+            margin: 2em 0 1em;
+            display: flex;
+            flex-direction: column;
+            gap: 1em;
+        }
         &__block {
-            padding: 0 0 1em;
-            border-bottom: 1px solid var(--border-color);
-            margin: 1em;
-        }
-        &__top {
-            padding: 0 1em;
-        }
-
-        .records-list-picker {
-            margin: 0;
-            border-top: 1px solid var(--border-color-dark);
+            background: var(--bg-darker);
+            box-shadow: var(--element-box-shadow);
+            padding: 1.25em;
+            border-radius: var(--border-radius-standard);
+            box-sizing: border-box;
+            align-items: stretch;
         }
 
-        .records-list-picker .box__heading {
-            font-size: 1.25em;
+        &__delete-block {
+            margin-right: auto;
         }
     }
 </style>
-<script>
+<script lang="ts" setup>
+import {computed, ref} from "vue";
+import draggable from 'vuedraggable';
+import Datepicker from './Datepicker.vue';
+import InputContainer from "@/components/InputContainer.vue";
 
-   // import Datepicker from './datepicker/components/Datepicker.vue';
+const props = defineProps<{data: Models.HistoryEvent | null}>();
+const event = ref(props.data ?? {date: '', date_end: '', unsorted: false});
 
-    export default  {
-        computed: {
-            recordsJson() {
-                let data = JSON.parse(JSON.stringify(this.blocks));
-                data.forEach(block => {
-                    block.records = block.records.map(record => {
-                        return {id: record.id, description: record.block_description};
-                    });
-                });
-                return JSON.stringify(data);
-            }
-        },
-        methods: {
-            setRecords(block, records) {
-                block.records = records;
-            },
-            addBlock() {
-                this.blocks.push({
-                    description: '',
-                    records: []
-                })
-            }
-        },
-        data() {
-            return {
-                event: this.data ? this.data : {},
-                blocks: this.data ? this.data.blocks : [
-                    {
-                        description: '',
-                        records: []
-                    }
-                ]
-            }
-        },
-        props: ['data'],
-        components: {
-            Datepicker
-        }
+const recordsJson = computed(() => {
+    let data = JSON.parse(JSON.stringify(blocks.value));
+    data.forEach(block => {
+        block.records = block.records.map(record => {
+            return {id: record.id, description: record.block_description};
+        });
+    });
+    return JSON.stringify(data);
+});
+
+const setRecords = (block: Models.HistoryEventBlock, records: Models.Record[]) => {
+    console.log(block, records);
+    block.records = records;
+}
+
+const addBlock = () => {
+    blocks.value.push({
+        description: '',
+        records: []
+    });
+}
+
+
+const blocks = ref(props.data?.blocks ?? [
+    {
+        description: '',
+        records: []
     }
+]);
+
 </script>

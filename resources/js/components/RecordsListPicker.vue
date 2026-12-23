@@ -5,8 +5,8 @@
     <modal ref="searchRecordsModal" title="Поиск записей" >
         <form class="records-list-picker__search">
             <preloader v-if="searchLoading" />
-            <input placeholder="Поиск" class="input" v-model="search"/>
-            <div class="tabs">
+            <input placeholder="Поиск" class="input" v-model="search" @keyup.enter.prevent.stop="loadSearch()">
+            <div v-show="searchParams" class="tabs">
                 <a class="tab" :class="{'tab--active': searchType === 'filtered'}" @click="searchType = 'filtered'">Рекомендуемые</a>
                 <a class="tab" :class="{'tab--active': searchType === 'all'}" @click="searchType = 'all'">Все записи</a>
             </div>
@@ -19,6 +19,7 @@
                     :class="{'record-item--selected': selectedIds.indexOf(record.id) !== -1}"
                 />
             </div>
+            <div class="records-list__nothing-found" v-if="searchResults?.data?.length === 0">Ничего не найдено</div>
             <div v-if="searchResults" class="modal-window__pager records-list-picker__search__pager">
                 <div class="pager-container">
                     <pagination :limit="3" :data="searchResults" @pagination-change-page="loadSearch"/>
@@ -64,13 +65,11 @@
         </div>
 
         <div ref="items" class="box__inner records-list-picker__items">
-            <div class="warning-alert">
-                Добавляйте записи, только у которых есть какое-то существенное отличие от остальных.
-                Нет смысла грузить 10 одинаковых начал эфира
-            </div>
+            <slot></slot>
             <div class="records-list__empty" v-if="recordsList.length === 0">Нет записей</div>
             <draggable
                 class="records-list"
+                :class="{'records-list--thumbs': thumbs}"
                 v-model="recordsList"
                 #item="{element, index}"
                 itemKey="id"
@@ -282,16 +281,21 @@ type AnnotationOrRecord = {
 }
 
 const props = defineProps<{
-    records: Models.Record[],
-    annotations: Models.Annotation[],
+    records?: Models.Record[],
+    annotations?: Models.Annotation[],
     interprogramEditor?: boolean,
     recordDescriptions?: boolean,
     name?: string,
     startParams?: Partial<RecordsUploadData>,
-    searchParams?: Partial<SearchForm>
+    searchParams?: Partial<SearchForm>,
+    thumbs?: boolean,
 }>();
 
-const recordsList = ref<AnnotationOrRecord[]>([...(props.records || []).map(record => {
+const records = defineModel<Models.Record[]>();
+
+const selectedRecords = ref<Models.Record[]>([]);
+
+const recordsList = ref<AnnotationOrRecord[]>([...(records.value ?? props.records).map(record => {
     return {
         is_annotation: false,
         model: record
@@ -307,7 +311,9 @@ const recordsList = ref<AnnotationOrRecord[]>([...(props.records || []).map(reco
     return orderA - orderB;
 }));
 
-const selectedRecords = ref<Models.Record[]>([]);
+watch(() => recordsList.value, () => {
+   records.value = recordsList.value.filter(record => !record.is_annotation).map(record => record.model as Models.Record);
+});
 
 const dataJson = computed(() => {
     return JSON.stringify(recordsList.value.map(record => {
@@ -382,7 +388,7 @@ const search = ref<string>('');
 const searchLoading = ref<boolean>(false);
 const searchPage = ref<number>(1);
 const searchResults = ref<Forms.PaginatedResponse<Models.Record[]>>();
-const searchType = ref<'filtered' | 'all'>('filtered');
+const searchType = ref<'filtered' | 'all'>(props.searchParams ? 'filtered' : 'all');
 
 watch(() => search.value, () => {
     searchTimeout = setTimeout(() => {

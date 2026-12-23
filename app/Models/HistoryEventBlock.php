@@ -8,8 +8,19 @@ class HistoryEventBlock extends Model {
     protected $guarded = [];
     protected $table = "events_videos";
     protected $casts = [
-        'video_ids' => 'array'
+        'video_ids' => 'array',
     ];
+
+    public function getRecordsCountAttribute(): int
+    {
+        return count($this->video_ids ?? []);
+    }
+
+    public function getRecordIds() {
+        return array_map(function ($data) {
+            return $data['id'];
+        }, $this->video_ids);
+    }
 
     public function loadRecords() {
         if ($this->records) {

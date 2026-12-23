@@ -371,11 +371,12 @@
     justify-content: flex-end;
     border-radius: var(--border-radius-standard);
     overflow: hidden;
-
+    transition: all .2s;
     @include mobile() {
         width: 100%;
     }
     &:hover {
+        color: var(--primary);
         filter: brightness(1.05);
     }
     &--big {

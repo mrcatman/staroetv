@@ -101,7 +101,12 @@
                         :records="{{$package->records}}"
                         :annotations="{{$package->annotations}}"
                         :start-params="{is_radio: {{$channel->is_radio ? "true" : "false"}}}"
-                        :search-params="{type: 'interprogram', interprogram_package_id: null, is_advertising: false, @if ($program) programs: [{{$program->id}}] @else channels: [{{$channel->id}}] @endif}"></records-list-picker>
+                        :search-params="{type: 'interprogram', interprogram_package_id: null, is_advertising: false, @if ($program) programs: [{{$program->id}}] @else channels: [{{$channel->id}}] @endif}">
+                        <div class="warning-alert">
+                            Добавляйте записи, только у которых есть какое-то существенное отличие от остальных.
+                            Нет смысла грузить 10 одинаковых начал эфира
+                        </div>
+                    </records-list-picker>
                 @else
                     <h2>Сохраните пакет, чтобы начать добавлять записи</h2>
                 @endif

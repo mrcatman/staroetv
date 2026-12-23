@@ -9,7 +9,9 @@ class HistoryEvent extends Model {
 
     protected $guarded = [];
     protected $table = "events";
-
+    protected $casts = [
+        'unsorted' => 'boolean',
+    ];
 
     public function getCanEditAttribute() {
         if (PermissionsHelper::allows("history")) {
@@ -26,8 +28,20 @@ class HistoryEvent extends Model {
         return $this->hasMany(HistoryEventBlock::class, 'event_id', 'id')->orderBy('order', 'asc');
     }
 
+    public function getRecordIds() {
+        $ids = [];
+        foreach ($this->blocks as $block) {
+            $ids = array_merge($ids, $block->getRecordIds());
+        }
+        return $ids;
+    }
+
+    public function getRecordsCountAttribute() {
+        return $this->blocks->sum('records_count');
+    }
+
     public function coverPicture() {
-        return $this->hasOne('App\Models\Picture', 'id', 'cover_id');
+        return $this->hasOne(Picture::class, 'id', 'cover_id');
     }
 
     public function getDateFormattedAttribute() {
