@@ -1,7 +1,8 @@
 import { Loader } from "./loader";
+import { Database } from "./database";
 
 import background from '/resources/images/promo/background.webp'
-import { Database } from "./database";
+import backgroundNewYear from '/resources/images/promo/background-newyear.webp';
 
 const FAIL_TIMEOUT_MS = 5000;
 const YOUTUBE_IFRAME_API = 'https://www.youtube.com/iframe_api';
@@ -57,7 +58,7 @@ export const Resources = {
     },
 
     loadPictures() {
-        const pictures = [background]
+        const pictures = [background, backgroundNewYear]
         return this.load(pictures, this.loadPicture);
     },
     loadScripts() {

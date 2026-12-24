@@ -9,6 +9,7 @@ declare namespace Promo {
         order: number,
         names: Promo.ChannelName[],
         years: number[],
+        new_year: boolean,
     ]
 
     type ChannelName = [
@@ -26,6 +27,7 @@ declare namespace Promo {
         years: number[],
         channel_ids: number[],
         highlight: boolean,
+        new_year: boolean,
     ]
 
     type Record = [
@@ -40,6 +42,7 @@ declare namespace Promo {
         is_advertising: boolean,
         genre_id: number,
         duration: number,
+        new_year: boolean,
     ]
 
     type Genre = [

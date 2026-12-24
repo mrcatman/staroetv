@@ -5,19 +5,25 @@ import { Resources } from "./resources";
 
 const RECORDS_PAGES_COUNT = 10;
 
-const cacheParam = `?date=${new Date().toLocaleDateString()}`;
+const cacheParam = `?newyear=1&date=${new Date().toLocaleDateString()}`;
 
 export const Database = {
     genres: [] as Promo.Genre[],
     channels: {
         list: [] as Promo.Channel[],
+        getList(): Promo.Channel[] {
+            if (Controls.newYearFiltersActive) {
+                return this.list.filter(channel => channel[8]);
+            }
+            return this.list;
+        },
         getFederal(): Promo.Channel[] {
-            return this.list.filter(channel => {
+            return this.getList().filter(channel => {
                 return !!channel[3];
             });
         },
         getById(id: number): Promo.Channel {
-            return this.list.find(channel => channel[0] == id);
+            return this.getList().find(channel => channel[0] == id);
         },
         getParamsForRecord(record: Promo.Record): [number, number, string] {
             if (record[8]) {
@@ -76,9 +82,15 @@ export const Database = {
     },
     programs: {
         list: [] as Promo.Program[],
+        getList(): Promo.Program[] {
+            if (Controls.newYearFiltersActive) {
+                return this.list.filter(program => program[7]);
+            }
+            return this.list;
+        },
         availableRecordsCounts: {} as Record<number, number>,
         getRandomList(count: number = 10, params: Promo.PlaybackParams): Promo.Program[] {
-            let list = this.list.filter(program => {
+            let list = this.getList().filter(program => {
                 return this.availableRecordsCounts[program[0]] > 0;
             });
             if (!params.channel_id) {
@@ -125,9 +137,9 @@ export const Database = {
             Database.filterMedia();
         },
 
-        loadAll() {
+        async loadAll() {
             for (let i = 1; i <= RECORDS_PAGES_COUNT; i++) {
-                this.loadPage(i);
+                await this.loadPage(i);
             }
         },
 
@@ -213,6 +225,12 @@ export const Database = {
                     return record[9] == params.genre_id;
                 });
             }
+
+            if (Controls.newYearFiltersActive) {
+                list = list.filter(record => {
+                    return record[11];
+                });
+            }
             return getRandomItem(list);
         },
         updateNowPlaying(record: Promo.Record, ends_at: number) {
@@ -275,8 +293,9 @@ export const Database = {
             Loader.increment(15);
         });
 
-        this.records.loadPage(Math.ceil(Math.random() * RECORDS_PAGES_COUNT)).then(() => {
-            recordsLoaded= true;
+        //this.records.loadPage(Math.ceil(Math.random() * RECORDS_PAGES_COUNT)).then(() => {
+        this.records.loadPage(1).then(() => {
+            recordsLoaded = true;
             initMediaIfReady();
             Loader.increment(15)
         });

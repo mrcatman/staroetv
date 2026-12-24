@@ -10,6 +10,7 @@
     <link rel="preload" href="{{Vite::asset('resources/fonts/promo/Electronica-Normal.woff2')}}" as="font"
           type="font/woff2" crossorigin="anonymous">
     <link rel="preload" href="{{Vite::asset('resources/images/promo/background.webp')}}" as="image"/>
+    <link rel="preload" href="{{Vite::asset('resources/images/promo/background-newyear.webp')}}" as="image"/>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@100..900&display=swap" rel="stylesheet">
@@ -74,8 +75,9 @@
                     <button class="remote__button remote__button--commercials" id="remote_commercials">Рекламные
                         ролики
                     </button>
-                    <div class="remote__channels" id="remote_channels"></div>
 
+                    <button style="display: none" class="remote__button" id="remote_toggle_new_year" >Новогодний режим</button>
+                    <div class="remote__channels" id="remote_channels"></div>
                     <button class="remote__button" id="remote_show_all">Все каналы</button>
                 </div>
                 <div id="remote_all" class="remote__inner" style="display: none">
@@ -108,7 +110,7 @@
                     <source src="{{Vite::asset('resources/images/promo/noise.webm')}}" type="video/webm">
                 </video>
                 <video playsinline autoplay muted loop class="tv__intro" id="intro">
-                    <source src="{{Vite::asset('resources/images/promo/intro.mp4')}}" type="video/mp4">
+                    <source src="{{Vite::asset('resources/images/promo/intro-newyear.webm')}}" type="video/mp4">
                 </video>
                 <div id="player" class="tv__player"></div>
             </div>
@@ -458,6 +460,12 @@
                             target="_blank" href="https://staroetv.su">"Старый телевизор"</a>.
                         За основу взята идея проекта <a target="_blank" href="http://myretrotvs.com/">MyRetroTVs</a>.
                     </p>
+                </div>
+                <div class="about__release-notes" data-version="2">
+                    <h3 class="about__subheading">Обновление 1.2 (23.12.2026)</h3>
+                    <ul class="about__text">
+                        <li>Праздничный режим! Собрали новогодние концерты, мюзиклы, новости и просто выпуски программ.</li>
+                    </ul>
                 </div>
                 <div class="about__release-notes" data-version="1">
                     <h3 class="about__subheading">Обновление 1.1 (23.09.2026)</h3>

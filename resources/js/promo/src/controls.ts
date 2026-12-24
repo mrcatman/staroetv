@@ -23,6 +23,8 @@ export const Controls = {
     isFullscreen: false,
     fullscreenHideControlsTimeout: null,
 
+    newYearFiltersActive: false,
+
     buttons: {
         nextChannel: document.getElementById('control_next_channel'),
         prevChannel: document.getElementById('control_prev_channel'),
@@ -55,6 +57,8 @@ export const Controls = {
         togglePrograms: document.getElementById('toggle_programs'),
         toggleRemote: document.getElementById('toggle_remote'),
         closeRemote: document.getElementById('close_remote'),
+
+        toggleNewYear: document.getElementById('remote_toggle_new_year'),
 
         showAllChannels: document.getElementById('remote_show_all'),
         showAllChannelsBack: document.getElementById('remote_back'),
@@ -91,7 +95,7 @@ export const Controls = {
         })
 
         this.remoteAllChannels.innerHTML = '';
-        const allChannels = Database.channels.list;
+        const allChannels = Database.channels.getList();
         allChannels.forEach(channel => {
             if (year && !channel[7].includes(year)) {
                 return;
@@ -151,7 +155,8 @@ export const Controls = {
         const programsRootEl = document.querySelector('#tapes');
         programsRootEl.innerHTML = '';
 
-        const programs = Database.programs.getRandomList(12, Playback.params);
+        const count = this.newYearFiltersActive ? 10 : 12;
+        const programs = Database.programs.getRandomList(count, Playback.params);
         programs.forEach(program => {
             const programEl = document.createElement('div');
             programEl.classList.add('tape');
@@ -230,6 +235,8 @@ export const Controls = {
         this.buttons.showAllChannelsBack.addEventListener('click', () => this.showMainChannels());
         this.buttons.reloadPrograms.addEventListener('click', () => this.initPrograms());
         this.buttons.programsBack.addEventListener('click', () => this.programsBack());
+
+        this.buttons.toggleNewYear.addEventListener('click', () => this.toggleNewYear());
     },
     changeChannel(delta: number) {
         clearTimeout(this.inputNumberTimeout);
@@ -401,6 +408,8 @@ export const Controls = {
         this.initVolume();
         this.initClickOutside();
         this.initMobileToggles();
+        this.setNewYearDisplay();
+
         document.body.scrollLeft = 0;
 
         const query = window.matchMedia('(display-mode: fullscreen)')
@@ -466,5 +475,17 @@ export const Controls = {
         } else {
             exitFullscreen();
         }
+    },
+    setNewYearDisplay() {
+        this.buttons.toggleNewYear.innerHTML = this.newYearFiltersActive ? `Обычный режим` : `Новогодний режим`;
+        this.newYearFiltersActive ? document.body.classList.add('is-new-year') : document.body.classList.remove('is-new-year');
+    },
+    toggleNewYear() {
+        this.newYearFiltersActive = !this.newYearFiltersActive;
+        Database.records.clearNowPlaying();
+        Playback.setParamsAndStart({});
+        this.initChannels();
+        this.initPrograms();
+        this.setNewYearDisplay();
     }
 }

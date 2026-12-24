@@ -206,9 +206,9 @@ export const Playback = {
         while (!state) {
             this.currentChannelIndex += delta;
             if (this.currentChannelIndex < 0) {
-                this.currentChannelIndex = Database.channels.list.length - 1;
+                this.currentChannelIndex = Database.channels.getList().length - 1;
             }
-            if (this.currentChannelIndex > Database.channels.list.length) {
+            if (this.currentChannelIndex > Database.channels.getList().length) {
                 this.currentChannelIndex = 0;
             }
             if (this.currentChannelIndex === 0) {
@@ -218,7 +218,7 @@ export const Playback = {
                     commercials: true
                 }, true);
             } else {
-                const channel = Database.channels.list[this.currentChannelIndex - 1];
+                const channel = Database.channels.getList()[this.currentChannelIndex - 1];
                 state = await this.setParamsAndStart({
                     channel_id: channel[0],
                     program_id: undefined,
@@ -236,7 +236,7 @@ export const Playback = {
                 commercials: true
             });
         }
-        const channel = Database.channels.list[channelNumber - 1];
+        const channel = Database.channels.getList()[channelNumber - 1];
         if (!channel) {
             return;
         }

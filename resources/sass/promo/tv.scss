@@ -18,6 +18,9 @@
             left: -124.5vw;
             -webkit-mask-image: linear-gradient(to bottom, transparent 5%, #fff 10%, #fff 85%, transparent 90%);
         }
+        .is-new-year & {
+            background-image: url('/resources/images/promo/background-newyear.webp');
+        }
     }
 
     &__outer {

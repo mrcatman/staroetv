@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Channel;
 use App\Models\Genre;
+use App\Models\HistoryEvent;
 use App\Models\Program;
 use App\Models\Record;
 use Illuminate\Console\Command;
@@ -31,6 +32,12 @@ class ExportPromoData extends Command
             842 // Вторая программа ЦТ
         ];
 
+        $seed = date('Ymd');
+
+        $new_year_record_ids = $this->getNewYearRecordIds($seed);
+        $new_year_channel_ids = Channel::whereIn('id', Record::whereIn('id', $new_year_record_ids)->pluck('channel_id')->unique())->pluck('id');
+        $new_year_program_ids = Program::whereIn('id', Record::whereIn('id', $new_year_record_ids)->pluck('program_id')->unique())->pluck('id');
+
         $main_cities = collect(['Москва', 'Санкт-Петербург', 'Екатеринбург', 'Новосибирск', 'Казань', 'Нижний Новгород', 'Красноярск', 'Самара']);
 
         $channels = $channels_query->clone()->where(['is_federal' => true])->whereNotIn('id', $excluded)->orderBy('order', 'ASC')->get()
@@ -55,7 +62,8 @@ class ExportPromoData extends Command
                 $channel->city,
                 $channel_index,
                 $names,
-                $years
+                $years,
+                $new_year_channel_ids->contains($channel->id)
             ];
             $channel_index++;
         }
@@ -64,7 +72,7 @@ class ExportPromoData extends Command
         $count = 0;
         Program::has('records', '>=', 2)->whereHas('channel', function ($q) {
             return $q->where(['is_radio' => false]);
-        })->chunk(100, function ($programs) use (&$count, &$data) {
+        })->chunk(100, function ($programs) use (&$count, &$data, $new_year_program_ids) {
             foreach ($programs as $program) {
                 $years = $program->records()->pluck('year')->unique()->sort()->filter(function ($year) {
                     return $year > 1950;
@@ -79,7 +87,8 @@ class ExportPromoData extends Command
                     $program->genre_id,
                     $years,
                     $channel_ids,
-                    $highlight
+                    $highlight,
+                    $new_year_program_ids->contains($program->id)
                 ];
             }
             $count += count($programs);
@@ -109,7 +118,7 @@ class ExportPromoData extends Command
         })->where(['is_radio' => false])->where(function ($q) {
             $q->where('embed_code', 'NOT LIKE', '%dailymotion%');
             $q->orWhereNull('embed_code');
-        })->whereNull('telegram_id')->whereNull('country')->where('length', '>', 0);
+        })->whereNull('country')->where('length', '>', 0);
 
         $total_records = $records->count();
         $parts = 10;
@@ -120,8 +129,15 @@ class ExportPromoData extends Command
 
         $program_genres = Program::pluck('genre_id', 'id');
 
-        $seed = date('Ymd');
-        $records->inRandomOrder($seed)->chunk(100, function ($records) use (&$count, &$part_index, &$parts, $total_records, &$records_list, $program_genres, &$record_ids) {
+
+        $records->when($new_year_record_ids, function ($query) use ($new_year_record_ids) {
+            $placeholders = implode(',', array_fill(0, count($new_year_record_ids), '?'));
+
+            $query->orderByRaw(
+                "CASE WHEN id IN ($placeholders) THEN 0 ELSE 1 END",
+                $new_year_record_ids
+            );
+        })->inRandomOrder($seed)->chunk(100, function ($records) use (&$count, &$part_index, &$parts, $total_records, &$records_list, $program_genres, &$record_ids, $new_year_record_ids) {
             foreach ($records as $record) {
                 $url = $record->use_own_player ?
                     ($record->use_webm ? $record->source_webm : $record->source_hls) : $record->original_url;
@@ -141,7 +157,7 @@ class ExportPromoData extends Command
                 }
                 $genre_id = isset($program_genres[$record->program_id]) ? $program_genres[$record->program_id] : null;
 
-                $records_list[] = [
+                $record_data = [
                     $record->id,
                     $record->title,
                     $url,
@@ -150,10 +166,13 @@ class ExportPromoData extends Command
                     $record->channel_id,
                     $record->program_id,
                     $record->is_interprogram,
-                    $is_advertising,
+                    $is_advertising ? 1 : 0,
                     $genre_id,
-                    $record->length
+                    $record->length,
+                    $new_year_record_ids->contains($record->id)
                 ];
+                $records_list[] = $record_data;
+
                 if (count($records_list) > $total_records / $parts) {
                     file_put_contents(public_path('teleport-data/records-' . $part_index . '.json'), json_encode($records_list, JSON_UNESCAPED_UNICODE));
                     $records_list = [];
@@ -167,7 +186,26 @@ class ExportPromoData extends Command
         file_put_contents(public_path('teleport-data/records-' . $part_index . '.json'), json_encode($records_list, JSON_UNESCAPED_UNICODE));
 
         echo 'Exported ' . $count . ' records' . PHP_EOL;
+    }
 
+    public function getNewYearRecordIds($seed) {
+        $ids = collect([]);
+        $event = HistoryEvent::where(['url' => 'new-year'])->first();
+        if ($event) {
+            $ids = $ids->merge($event->getRecordIds());
+        }
+        $max_ads = $ids->count() > 0 ? ceil($ids->count() * .5) : 100000;
 
+        $advertising_ids = Record::where(['interprogram_type' => 22])->where(function($q) {
+            $q->where(function ($q2) {
+                return $q2->where(['month' => 12])->where('day', '>=', '24');
+            });
+            $q->orWhere(function ($q2) {
+                return $q2->where(['month' => 1])->where('day', '<=', '4');
+            });
+            return $q;
+        })->inRandomOrder($seed)->limit($max_ads)->pluck('id');
+        $ids = $ids->merge($advertising_ids);
+        return $ids;
     }
 }
