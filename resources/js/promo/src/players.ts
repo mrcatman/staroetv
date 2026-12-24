@@ -8,7 +8,7 @@ class VKPlayer extends EventEmitter implements Promo.Player  {
 
     load(url: string, container: HTMLDivElement)  {
         return new Promise<void>((resolve, reject) => {
-            url = url.replace('vk.com', 'vk.ru');
+            url = url.replace('vk.com', 'vkvideo.ru').replace('vk.ru', 'vkvideo.ru');
 
             container.innerHTML = `<iframe src="${url}&js_api=1" frameborder="0" allowfullscreen allow="autoplay"></iframe>`;
 
