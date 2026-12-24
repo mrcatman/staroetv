@@ -487,5 +487,6 @@ export const Controls = {
         this.initChannels();
         this.initPrograms();
         this.setNewYearDisplay();
+        this.closeRemote();
     }
 }

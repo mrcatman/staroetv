@@ -194,11 +194,11 @@ class ExportPromoData extends Command
         if ($event) {
             $ids = $ids->merge($event->getRecordIds());
         }
-        $max_ads = $ids->count() > 0 ? ceil($ids->count() * .5) : 100000;
+        $max_ads = $ids->count() > 0 ? ceil($ids->count() * .4) : 100000;
 
         $advertising_ids = Record::where(['interprogram_type' => 22])->where(function($q) {
             $q->where(function ($q2) {
-                return $q2->where(['month' => 12])->where('day', '>=', '24');
+                return $q2->where(['month' => 12])->where('day', '>=', '26');
             });
             $q->orWhere(function ($q2) {
                 return $q2->where(['month' => 1])->where('day', '<=', '4');
