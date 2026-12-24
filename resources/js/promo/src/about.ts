@@ -1,6 +1,6 @@
 import { Playback } from "./playback";
 
-const LATEST_VERSION = 1;
+const LATEST_VERSION = 2;
 
 export const About = {
     el: document.getElementById('about'),
