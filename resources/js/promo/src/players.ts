@@ -302,7 +302,7 @@ class HTMLPlayer extends EventEmitter implements Promo.Player {
 export const createPlayer = (url: string): Promo.Player | null => {
     let player: Promo.Player;
     switch (true) {
-        case url.includes('vk.com') || url.includes('vk.ru'):
+        case url.includes('vk.com') || url.includes('vkvideo.ru') || url.includes('vk.ru'):
             player = new VKPlayer();
             break;
         // case url.includes('rutube'):
