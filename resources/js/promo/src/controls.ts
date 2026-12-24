@@ -23,7 +23,7 @@ export const Controls = {
     isFullscreen: false,
     fullscreenHideControlsTimeout: null,
 
-    newYearFiltersActive: false,
+    newYearFiltersActive: true,
 
     buttons: {
         nextChannel: document.getElementById('control_next_channel'),

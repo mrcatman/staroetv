@@ -76,7 +76,7 @@
                         ролики
                     </button>
 
-                    <button style="display: none" class="remote__button" id="remote_toggle_new_year" >Новогодний режим</button>
+                    <button class="remote__button" id="remote_toggle_new_year">Обычный режим</button>
                     <div class="remote__channels" id="remote_channels"></div>
                     <button class="remote__button" id="remote_show_all">Все каналы</button>
                 </div>
